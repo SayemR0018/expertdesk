@@ -22,11 +22,12 @@ import { saveCase, saveImage } from "@/lib/cases/db";
 import { prepareImage } from "@/lib/cases/image";
 import { redact, redactField } from "@/lib/safety/redact";
 import type { CaseRecord, Playbook } from "@/lib/schemas/case";
-import { playbookList } from "@/playbooks/registry";
+import { getPlaybook, playbookList } from "@/playbooks/registry";
 
-export function NewCaseForm() {
+export function NewCaseForm({ initialPlaybookId }: { initialPlaybookId?: string }) {
   const router = useRouter();
-  const [playbook, setPlaybook] = useState<Playbook | null>(null);
+  const [playbook, setPlaybook] = useState<Playbook | null>(getPlaybook(initialPlaybookId ?? "") ?? null);
+  const [dragOver, setDragOver] = useState(false);
   const [intake, setIntake] = useState<Record<string, string>>({});
   const [filename, setFilename] = useState("notice.txt");
   const [documentText, setDocumentText] = useState("");
@@ -100,22 +101,35 @@ export function NewCaseForm() {
     router.push(`/cases/${id}?generate=1`);
   }
 
+  function readDroppedFile(file: File) {
+    if (!file.type.startsWith("text") && !file.name.endsWith(".txt") && !file.name.endsWith(".md")) {
+      toast.error("Drop a text notice, or paste it into the box.");
+      return;
+    }
+    setFilename(file.name);
+    void file.text().then(setDocumentText);
+  }
+
   if (!playbook) {
     return (
       <div>
         <DeskHeader title="New case" />
-        <div className="mx-auto grid max-w-5xl gap-4 px-4 py-6 md:grid-cols-3 md:px-8">
-          {playbookList.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setPlaybook(item)}
-              className="rounded-xl border border-border bg-card p-5 text-left hover:border-foreground"
-            >
-              <p className="font-display text-2xl leading-tight">{item.name}</p>
-              <p className="mt-3 text-sm leading-6 text-muted-foreground">{item.operatorPromise}</p>
-            </button>
-          ))}
+        <div className="mx-auto max-w-5xl px-4 py-8 md:px-8">
+          <p className="text-xs tracking-[0.16em] text-muted-foreground uppercase">Step 1 of 2</p>
+          <h2 className="font-display mt-2 text-3xl">Choose a playbook</h2>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {playbookList.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setPlaybook(item)}
+                className="shadow-soft rounded-2xl border border-border bg-surface-raised p-5 text-left transition hover:-translate-y-0.5 hover:border-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <p className="font-display text-2xl leading-tight">{item.name}</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">{item.operatorPromise}</p>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     );
@@ -123,7 +137,14 @@ export function NewCaseForm() {
 
   return (
     <div>
-      <DeskHeader title={playbook.name} />
+        <DeskHeader
+          title={playbook.name}
+          actions={
+            <Button type="button" variant="outline" onClick={() => setPlaybook(null)}>
+              Back
+            </Button>
+          }
+        />
       <form
         className="mx-auto grid max-w-5xl gap-8 px-4 py-6 md:grid-cols-[1.1fr_0.9fr] md:px-8"
         onSubmit={(event) => {
@@ -132,6 +153,7 @@ export function NewCaseForm() {
         }}
       >
         <div className="space-y-4">
+          <p className="text-xs tracking-[0.16em] text-muted-foreground uppercase">Step 2 of 2 · Intake</p>
           {playbook.intakeFields.map((field) => (
             <div key={field.id} className="space-y-2">
               <Label htmlFor={field.id}>
@@ -179,7 +201,24 @@ export function NewCaseForm() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="document">Paste the notice</Label>
-            <Textarea id="document" value={documentText} onChange={(event) => setDocumentText(event.target.value)} className="min-h-40" />
+            <div
+              onDragOver={(event) => {
+                event.preventDefault();
+                setDragOver(true);
+              }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={(event) => {
+                event.preventDefault();
+                setDragOver(false);
+                const file = event.dataTransfer.files?.[0];
+                if (file) readDroppedFile(file);
+              }}
+              className={`rounded-2xl border border-dashed p-3 ${dragOver ? "border-foreground bg-muted" : "border-border"}`}
+            >
+              <p className="mb-2 text-xs text-muted-foreground">Drop a .txt or .md file, or paste the notice below.</p>
+              <Textarea id="document" value={documentText} onChange={(event) => setDocumentText(event.target.value)} className="min-h-40" />
+              {documentText ? <p className="mt-2 text-xs text-muted-foreground">{filename}</p> : null}
+            </div>
           </div>
           <div className="space-y-2">
             <Label htmlFor="image">Image, optional</Label>
@@ -205,8 +244,11 @@ export function NewCaseForm() {
             {pending ? "Opening the case…" : "Generate briefing"}
           </Button>
         </div>
-        <aside className="rounded-xl border border-border bg-card p-4">
-          <p className="text-xs tracking-[0.16em] text-muted-foreground uppercase">What the expert will see</p>
+        <aside className="shadow-soft h-fit rounded-2xl border border-border bg-surface-raised p-4 lg:sticky lg:top-24">
+          <p className="text-xs tracking-[0.16em] text-muted-foreground uppercase">What gets masked</p>
+          <p className="mt-2 text-xs leading-5 text-muted-foreground">
+            With redaction on, emails, phones, birth dates, and long numbers are replaced before the expert sees them. Dates of service stay.
+          </p>
           <pre className="mt-3 max-h-[70vh] overflow-auto font-mono text-xs leading-5 whitespace-pre-wrap">{preview || "The preview appears as you type."}</pre>
         </aside>
       </form>
