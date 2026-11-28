@@ -27,6 +27,16 @@
   --color-ring: var(--ring);
   --color-pine: var(--pine);
   --color-copper: var(--copper);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-brand: var(--brand);
+  --shadow-soft: var(--shadow-soft);
+  --shadow-raised: var(--shadow-raised);
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
@@ -52,26 +62,36 @@
 }
 
 :root {
-  --background: #f6f3ee;
+  --background: #f3f0ea;
   --foreground: #1c1917;
-  --card: #fffdf8;
-  --card-foreground: #1c1917;
-  --popover: #fffdf8;
-  --popover-foreground: #1c1917;
+  --surface: #f7f5f1;
+  --surface-raised: #fffcf8;
+  --text: #1c1917;
+  --text-muted: #57534e;
+  --brand: #9a3412;
+  --success: #3f6212;
+  --warning: #92400e;
+  --danger: #9f1239;
+  --card: var(--surface-raised);
+  --card-foreground: var(--text);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--text);
   --primary: #1c1917;
   --primary-foreground: #f6f3ee;
   --secondary: #efeae3;
   --secondary-foreground: #1c1917;
   --muted: #efeae3;
-  --muted-foreground: #57534e;
+  --muted-foreground: var(--text-muted);
   --accent: #efeae3;
   --accent-foreground: #1c1917;
-  --destructive: #9a3412;
-  --border: #e7e1d8;
-  --input: #e7e1d8;
+  --destructive: var(--danger);
+  --border: #e3dcd2;
+  --input: #e3dcd2;
   --ring: #9a3412;
-  --pine: #3f6212;
-  --copper: #9a3412;
+  --pine: var(--success);
+  --copper: var(--brand);
+  --shadow-soft: 0 1px 2px rgb(28 25 23 / 0.04), 0 10px 28px rgb(28 25 23 / 0.05);
+  --shadow-raised: 0 1px 2px rgb(28 25 23 / 0.06), 0 16px 40px rgb(28 25 23 / 0.08);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -89,26 +109,36 @@
 }
 
 .dark {
-  --background: #141210;
-  --foreground: #f6f3ee;
-  --card: #1c1917;
-  --card-foreground: #f6f3ee;
-  --popover: #1c1917;
-  --popover-foreground: #f6f3ee;
-  --primary: #f6f3ee;
+  --background: #100e0c;
+  --foreground: #f6f1ea;
+  --surface: #1a1714;
+  --surface-raised: #24201c;
+  --text: #f6f1ea;
+  --text-muted: #c4b8a8;
+  --brand: #fdba74;
+  --success: #bef264;
+  --warning: #fdba74;
+  --danger: #fda4af;
+  --card: var(--surface-raised);
+  --card-foreground: var(--text);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--text);
+  --primary: #f6f1ea;
   --primary-foreground: #1c1917;
-  --secondary: #292524;
-  --secondary-foreground: #f6f3ee;
-  --muted: #292524;
-  --muted-foreground: #a8a29e;
-  --accent: #292524;
-  --accent-foreground: #f6f3ee;
-  --destructive: #ea580c;
-  --border: #3f3832;
-  --input: #3f3832;
-  --ring: #ea580c;
-  --pine: #bef264;
-  --copper: #fdba74;
+  --secondary: #2a2521;
+  --secondary-foreground: #f6f1ea;
+  --muted: #2a2521;
+  --muted-foreground: var(--text-muted);
+  --accent: #2a2521;
+  --accent-foreground: #f6f1ea;
+  --destructive: var(--danger);
+  --border: #3a342e;
+  --input: #3a342e;
+  --ring: #fdba74;
+  --pine: var(--success);
+  --copper: var(--brand);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.28);
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4), 0 18px 44px rgb(0 0 0 / 0.4);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -138,6 +168,45 @@
 
 .font-display {
   font-family: var(--font-display);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.shadow-soft {
+  box-shadow: var(--shadow-soft);
+}
+
+.shadow-raised {
+  box-shadow: var(--shadow-raised);
+}
+
+.mesh {
+  background:
+    radial-gradient(900px 420px at 0% -10%, color-mix(in srgb, var(--brand) 16%, transparent), transparent 60%),
+    radial-gradient(700px 380px at 100% 0%, color-mix(in srgb, var(--success) 14%, transparent), transparent 55%),
+    var(--background);
+}
+
+@keyframes desk-shake {
+  0%,
+  100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
+.shake {
+  animation: desk-shake 0.35s ease;
+}
+
+@keyframes desk-caret {
+  0%,
+  45% { opacity: 1; }
+  50%,
+  100% { opacity: 0; }
+}
+
+.caret {
+  animation: desk-caret 1s steps(1) infinite;
 }
 
 @media print {

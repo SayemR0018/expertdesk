@@ -1,9 +1,9 @@
 import type { EscalationDecision } from "@/lib/schemas/case";
 
 const COPY: Record<EscalationDecision, { label: string; className: string }> = {
-  proceed: { label: "Proceed, then a person checks", className: "border-pine/40 bg-pine/10 text-foreground" },
-  review_recommended: { label: "Review recommended", className: "border-copper/40 bg-copper/10 text-foreground" },
-  escalate_required: { label: "Escalate to a credentialed person", className: "border-copper bg-copper/15 text-foreground" },
+  proceed: { label: "Proceed, then a person checks", className: "border-success/40 bg-success/10 text-success" },
+  review_recommended: { label: "Review recommended", className: "border-warning/40 bg-warning/10 text-warning" },
+  escalate_required: { label: "Escalate to a credentialed person", className: "border-danger/40 bg-danger/10 text-danger" },
 };
 
 export function EscalationPill({ decision }: { decision: EscalationDecision }) {

@@ -22,8 +22,18 @@ const display = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "ExpertDesk",
-  description: "A workbench where an operator handles a case with an AI expert beside them.",
+  title: {
+    default: "ExpertDesk",
+    template: "%s · ExpertDesk",
+  },
+  description: "Turn any sharp operator into an expert.",
+  applicationName: "ExpertDesk",
+  openGraph: {
+    title: "ExpertDesk",
+    description: "Turn any sharp operator into an expert.",
+    siteName: "ExpertDesk",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
