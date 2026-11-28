@@ -79,8 +79,14 @@ export function BriefingPanel({
         <div className="flex flex-wrap items-center gap-2">
           {briefing?.escalation?.decision ? <EscalationPill decision={briefing.escalation.decision} /> : null}
           {briefing?.escalation?.confidence != null ? (
-            <span className="text-xs text-muted-foreground">
-              Confidence {Math.round(briefing.escalation.confidence * 100)}%
+            <span className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span className="h-1.5 w-28 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                <span
+                  className="block h-full rounded-full bg-foreground"
+                  style={{ width: `${Math.round(briefing.escalation.confidence * 100)}%` }}
+                />
+              </span>
+              <span>Confidence {Math.round(briefing.escalation.confidence * 100)}%</span>
             </span>
           ) : null}
         </div>
@@ -193,11 +199,16 @@ function BriefingBody({
       <ol className="space-y-3">
         {briefing.actionPlan?.map((step) =>
           step ? (
-            <li key={`${step.step}-${step.action}`} className="rounded-lg border border-border bg-card p-3">
+            <li key={`${step.step}-${step.action}`} className="rounded-xl border border-border bg-surface p-3">
               <p className="text-sm font-medium">
                 {step.step}. {step.action}
               </p>
-              {step.whyItMatters ? <p className="mt-1 text-sm text-muted-foreground">Why this matters: {step.whyItMatters}</p> : null}
+              {step.whyItMatters ? (
+                <details open className="mt-2">
+                  <summary className="cursor-pointer text-xs text-muted-foreground">Why this matters</summary>
+                  <p className="mt-1 text-sm text-muted-foreground">{step.whyItMatters}</p>
+                </details>
+              ) : null}
             </li>
           ) : null,
         )}

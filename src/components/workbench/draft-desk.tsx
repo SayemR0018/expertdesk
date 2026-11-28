@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useObject } from "@ai-sdk/react";
 import { toast } from "sonner";
@@ -126,6 +127,15 @@ export function DraftDesk({
     );
   }
 
+  function applyFix(fix: string) {
+    if (!draft || !fix) return;
+    const base = edited?.id === draft.id ? edited.body : draft.bodyMarkdown;
+    if (base.includes(fix)) return;
+    const next = `${base.trim()}\n\n${fix}`;
+    setEdited({ id: draft.id, body: next });
+    updateBody(next);
+  }
+
   function updateBody(bodyMarkdown: string) {
     if (!draft) return;
     const drafts = record.drafts.map((item) =>
@@ -163,6 +173,7 @@ export function DraftDesk({
     setReason("");
   }
 
+  const reduce = useReducedMotion();
   const editedBody = edited && edited.id === draft?.id ? edited.body : null;
   const shown = streaming || editedBody || draft?.bodyMarkdown || "";
   const liveReport = object ?? report;
@@ -198,7 +209,10 @@ export function DraftDesk({
         ) : null}
       </div>
       {!record.briefing ? <p className="text-sm text-muted-foreground">The briefing has to exist before a draft can quote it.</p> : null}
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="space-y-3">
       <Label htmlFor="draft-body">Draft</Label>
+      {busy && !streaming ? <div className="h-24 animate-pulse rounded-xl bg-muted" aria-hidden="true" /> : null}
       <Textarea
         id="draft-body"
         value={shown}
@@ -241,25 +255,45 @@ export function DraftDesk({
           </Button>
         </div>
       ) : null}
-      {draft?.status === "ready_override" ? <p className="text-sm">Ready, override logged.</p> : null}
-      {draft?.status === "ready" ? <p className="text-sm text-pine">Ready to send.</p> : null}
-      {error ? <p className="text-sm text-copper">The reviewer could not finish. The draft was not marked ready.</p> : null}
+      {draft?.status === "ready_override" ? (
+        <motion.p initial={reduce ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="text-sm">
+          Ready, override logged.
+        </motion.p>
+      ) : null}
+      {draft?.status === "ready" ? (
+        <motion.p initial={reduce ? false : { opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="text-sm text-success">
+          Ready to send.
+        </motion.p>
+      ) : null}
+      {error ? <p className="text-sm text-danger">The reviewer could not finish. The draft was not marked ready.</p> : null}
+      {draft ? <MarkdownView markdown={draft.bodyMarkdown} /> : null}
+      </div>
+      <div className="space-y-3">
+      {isLoading && !liveReport ? <div className="h-40 animate-pulse rounded-xl bg-muted" aria-label="Reviewing the draft" /> : null}
       {liveReport && "summary" in liveReport && liveReport.summary ? (
-        <div className="rounded-xl border border-border bg-card p-4">
+        <div className="rounded-xl border border-border bg-surface p-4">
           <p className="text-sm leading-6">{liveReport.summary}</p>
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-3 space-y-3">
             {liveReport.criteria?.map((item) =>
               item ? (
                 <li key={item.criterionId} className="text-sm">
-                  <span className="font-medium">{item.result === "pass" ? "Pass" : "Fail"} · {item.criterionId}.</span> {item.finding}
-                  {item.fix ? <span className="block text-muted-foreground">Fix: {item.fix}</span> : null}
+                  <span className={item.result === "pass" ? "font-medium text-success" : "font-medium text-danger"}>
+                    {item.result === "pass" ? "Pass" : "Fail"}
+                  </span>
+                  <span className="text-muted-foreground"> · {item.criterionId}.</span> {item.finding}
+                  {item.fix ? <span className="mt-1 block text-muted-foreground">Fix: {item.fix}</span> : null}
+                  {item.fix && item.result === "fail" && draft ? (
+                    <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => applyFix(item.fix ?? "")}>
+                      Apply fix
+                    </Button>
+                  ) : null}
                 </li>
               ) : null,
             )}
           </ul>
           {blocking.length ? (
             <div className="mt-3 text-sm">
-              <p className="font-medium">Blocking</p>
+              <p className="font-medium text-danger">Blocking</p>
               <ul className="list-disc pl-5">
                 {blocking.map((issue) => (
                   <li key={issue}>{issue}</li>
@@ -269,7 +303,8 @@ export function DraftDesk({
           ) : null}
         </div>
       ) : null}
-      {draft ? <MarkdownView markdown={draft.bodyMarkdown} /> : null}
+      </div>
+      </div>
       <Dialog open={overrideOpen} onOpenChange={setOverrideOpen}>
         <DialogContent>
           <DialogHeader>

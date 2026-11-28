@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { BriefingPanel } from "@/components/workbench/briefing-panel";
 import { CopilotPanel } from "@/components/workbench/copilot-panel";
 import { DeskHeader } from "@/components/workbench/desk-header";
@@ -51,43 +51,45 @@ export function Workbench({ caseId }: { caseId: string }) {
           record.briefing ? <EscalationPill decision={record.briefing.escalation.decision} /> : <span className="text-sm text-muted-foreground">No briefing yet</span>
         }
       />
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[16rem_1fr] lg:px-8">
-        <aside className="hidden lg:block">
+      <div className="mx-auto grid max-w-[90rem] gap-4 px-4 py-6 xl:grid-cols-[18rem_minmax(0,1fr)_22rem] xl:px-6">
+        <aside className="shadow-soft hidden h-fit rounded-2xl border border-border bg-surface-raised p-5 xl:sticky xl:top-24 xl:col-start-1 xl:row-span-3 xl:block xl:max-h-[calc(100vh-7rem)] xl:overflow-auto">
           <CaseFile record={record} playbook={playbook} />
         </aside>
-        <div>
-          <div className="mb-4 lg:hidden">
-            <Sheet>
-              <SheetTrigger className="inline-flex h-8 items-center rounded-lg border border-border px-2.5 text-sm">Case file</SheetTrigger>
-              <SheetContent>
-                <SheetHeader>
-                  <SheetTitle>Case file</SheetTitle>
-                </SheetHeader>
-                <CaseFile record={record} playbook={playbook} />
-              </SheetContent>
-            </Sheet>
-          </div>
-          <Tabs defaultValue="briefing">
-            <TabsList className="w-full justify-start overflow-x-auto">
-              <TabsTrigger value="briefing">Briefing</TabsTrigger>
-              <TabsTrigger value="copilot">Copilot</TabsTrigger>
-              <TabsTrigger value="deliverables">Deliverables</TabsTrigger>
-              <TabsTrigger value="timeline">Timeline</TabsTrigger>
-            </TabsList>
-            <TabsContent value="briefing" className="pt-4">
-              <BriefingPanel record={record} autoStart={params.get("generate") === "1"} onSave={onSave} />
-            </TabsContent>
-            <TabsContent value="copilot" className="pt-4">
-              <CopilotPanel record={record} onSave={onSave} />
-            </TabsContent>
-            <TabsContent value="deliverables" className="pt-4">
-              <DraftDesk record={record} playbook={playbook} onSave={onSave} />
-            </TabsContent>
-            <TabsContent value="timeline" className="pt-4">
-              <Timeline record={record} />
-            </TabsContent>
-          </Tabs>
+        <div className="xl:hidden">
+          <Sheet>
+            <SheetTrigger className="inline-flex h-10 items-center rounded-lg border border-border px-3 text-sm">Case file</SheetTrigger>
+            <SheetContent>
+              <SheetHeader>
+                <SheetTitle>Case file</SheetTitle>
+              </SheetHeader>
+              <CaseFile record={record} playbook={playbook} />
+            </SheetContent>
+          </Sheet>
         </div>
+        <section className="shadow-soft rounded-2xl border border-border bg-surface-raised p-4 xl:col-start-2">
+          <h2 className="font-display text-2xl">Briefing</h2>
+          <div className="mt-4">
+            <BriefingPanel record={record} autoStart={params.get("generate") === "1"} onSave={onSave} />
+          </div>
+        </section>
+        <section className="shadow-soft rounded-2xl border border-border bg-surface-raised p-4 xl:col-start-2">
+          <h2 className="font-display text-2xl">Deliverables</h2>
+          <div className="mt-4">
+            <DraftDesk record={record} playbook={playbook} onSave={onSave} />
+          </div>
+        </section>
+        <section className="xl:col-start-2">
+          <h2 className="font-display text-2xl">Timeline</h2>
+          <div className="mt-4">
+            <Timeline record={record} />
+          </div>
+        </section>
+        <aside className="shadow-soft h-fit rounded-2xl border border-border bg-surface-raised p-5 xl:sticky xl:top-24 xl:col-start-3 xl:row-start-1 xl:row-span-3 xl:max-h-[calc(100vh-7rem)] xl:overflow-auto">
+          <h2 className="font-display text-2xl">Copilot</h2>
+          <div className="mt-4">
+            <CopilotPanel record={record} onSave={onSave} />
+          </div>
+        </aside>
       </div>
     </div>
   );
@@ -98,11 +100,11 @@ function CaseFile({ record, playbook }: { record: CaseRecord; playbook: Playbook
     <div className="space-y-4 text-sm">
       <p className="text-xs tracking-[0.16em] text-muted-foreground uppercase">{playbook.name}</p>
       {record.sample ? <p className="text-xs text-copper">Sample — not a real person.</p> : null}
-      <dl className="space-y-2">
+      <dl className="space-y-3">
         {playbook.intakeFields.map((field) => (
           <div key={field.id}>
             <dt className="text-xs text-muted-foreground">{field.label}</dt>
-            <dd>{record.intake[field.id] || "—"}</dd>
+            <dd className="mt-0.5 leading-5">{record.intake[field.id] || "—"}</dd>
           </div>
         ))}
       </dl>
@@ -147,7 +149,12 @@ function CaseFile({ record, playbook }: { record: CaseRecord; playbook: Playbook
         <dl className="mt-2 space-y-2">
           {playbook.glossary.map((entry) => (
             <div key={entry.term}>
-              <dt className="font-medium">{entry.term}</dt>
+              <dt className="font-medium">
+                <Tooltip>
+                  <TooltipTrigger className="underline decoration-dotted underline-offset-4">{entry.term}</TooltipTrigger>
+                  <TooltipContent>{entry.plain}</TooltipContent>
+                </Tooltip>
+              </dt>
               <dd className="text-muted-foreground">{entry.plain}</dd>
             </div>
           ))}

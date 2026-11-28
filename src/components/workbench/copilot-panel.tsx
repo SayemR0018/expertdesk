@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { MarkdownView } from "@/components/workbench/markdown-view";
 import { Textarea } from "@/components/ui/textarea";
 import { withAudit } from "@/lib/cases/audit";
 import type { CaseRecord } from "@/lib/schemas/case";
@@ -68,15 +70,26 @@ export function CopilotPanel({
       </div>
       <div className="flex-1 space-y-3">
         {messages.length === 0 ? <p className="text-sm text-muted-foreground">Ask what to do next, or use a prompt above.</p> : null}
-        {messages.map((message) => (
-          <article key={message.id} className="rounded-lg border border-border bg-card p-3">
-            <p className="text-xs tracking-[0.14em] text-muted-foreground uppercase">{message.role === "user" ? "You" : "Expert"}</p>
-            <div className="mt-2 space-y-2 text-sm leading-6 whitespace-pre-wrap">
-              {message.parts.map((part, index) => (part.type === "text" ? <p key={index}>{part.text}</p> : null))}
-            </div>
-          </article>
-        ))}
-        {busy ? <p className="text-sm text-muted-foreground">Writing…</p> : null}
+        {messages.map((message) => {
+          const text = message.parts.map((part) => (part.type === "text" ? part.text : "")).join("\n");
+          return (
+            <article key={message.id} className="rounded-xl border border-border bg-surface p-3">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs tracking-[0.14em] text-muted-foreground uppercase">{message.role === "user" ? "You" : "Expert"}</p>
+                {message.role === "assistant" && text ? (
+                  <Button type="button" variant="ghost" size="sm" onClick={() => void navigator.clipboard.writeText(text).then(() => toast.success("Copied."))}>
+                    Copy
+                  </Button>
+                ) : null}
+              </div>
+              <div className="mt-2">
+                {message.role === "assistant" ? <MarkdownView markdown={text} /> : <p className="text-sm leading-6 whitespace-pre-wrap">{text}</p>}
+                {busy && message.id === messages.at(-1)?.id ? <span className="caret ml-0.5 inline-block h-4 w-px bg-foreground" /> : null}
+              </div>
+            </article>
+          );
+        })}
+        {busy && messages.at(-1)?.role !== "assistant" ? <p className="text-sm text-muted-foreground">Writing<span className="caret">…</span></p> : null}
         {error ? (
           <div role="alert" className="text-sm text-copper">
             The expert could not finish. Nothing was marked ready.
