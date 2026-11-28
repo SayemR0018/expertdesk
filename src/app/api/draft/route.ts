@@ -9,7 +9,7 @@ import { authorizeAi, isTimeout, preparePacket, readBody } from "@/lib/ai/reques
 import { textStreamResponse } from "@/lib/ai/stream";
 import { briefingSchema } from "@/lib/schemas/case";
 
-export const maxDuration = 90;
+export const maxDuration = 60;
 
 const draftRequestSchema = z.object({
   playbookId: z.string(),

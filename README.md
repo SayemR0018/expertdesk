@@ -46,4 +46,4 @@ pnpm build
 
 ## Deploy
 
-Vercel, Next.js preset, Node 22, no `vercel.json`. Set `XAI_API_KEY`, `XAI_MODEL`, and `APP_ACCESS_CODE` for Production and Preview. Leave `MOCK_AI` unset. Production refuses to run when `MOCK_AI=1`. The build contract, including the v2 database path, is in [docs/PLAN.md](docs/PLAN.md).
+Vercel, Next.js preset, Node `22.x` (pinned in `package.json`), no `vercel.json`. Set `XAI_API_KEY`, `XAI_MODEL=grok-4.6`, and `APP_ACCESS_CODE` for Production and Preview before the first deploy. Choose a passcode that is not the sample in `.env.example`, because that file is public. Leave `MOCK_AI` unset. Production refuses AI calls when `MOCK_AI=1`. The AI routes are capped at 60 seconds, which is the Hobby plan maximum. The build contract, including the v2 database path, is in [docs/PLAN.md](docs/PLAN.md).

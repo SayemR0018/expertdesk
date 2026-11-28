@@ -9,7 +9,7 @@ import { jsonStreamResponse } from "@/lib/ai/stream";
 import { errorResponse } from "@/lib/ai/http";
 import { briefingSchema } from "@/lib/schemas/case";
 
-export const maxDuration = 120;
+export const maxDuration = 60;
 
 export async function POST(request: Request) {
   const denied = await authorizeAi(request);

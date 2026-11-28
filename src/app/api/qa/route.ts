@@ -10,7 +10,7 @@ import { authorizeAi, isTimeout, preparePacket, readBody } from "@/lib/ai/reques
 import { jsonStreamResponse } from "@/lib/ai/stream";
 import { briefingSchema, qaReportSchema } from "@/lib/schemas/case";
 
-export const maxDuration = 120;
+export const maxDuration = 60;
 
 const qaRequestSchema = z.object({
   playbookId: z.string(),

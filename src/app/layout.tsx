@@ -4,6 +4,14 @@ import { Providers } from "@/components/workbench/providers";
 import { SafetyBanner } from "@/components/workbench/safety-banner";
 import "./globals.css";
 
+function metadataBaseUrl(): URL {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configured) return new URL(configured);
+  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() || process.env.VERCEL_URL?.trim();
+  if (host) return new URL(host.includes("://") ? host : `https://${host}`);
+  return new URL("http://localhost:3847");
+}
+
 const plex = IBM_Plex_Sans({
   variable: "--font-plex",
   subsets: ["latin"],
@@ -22,6 +30,7 @@ const display = Fraunces({
 });
 
 export const metadata: Metadata = {
+  metadataBase: metadataBaseUrl(),
   title: {
     default: "ExpertDesk",
     template: "%s · ExpertDesk",
