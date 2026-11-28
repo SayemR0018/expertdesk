@@ -96,18 +96,51 @@ export function BriefingPanel({
           )}
         </div>
       </div>
-      {isLoading && !briefing ? <p className="text-sm text-muted-foreground">Reading the packet…</p> : null}
-      {error ? (
-        <p role="alert" className="text-sm text-copper">
-          The expert could not finish the briefing. Nothing new was marked ready.
-        </p>
+      {isLoading && !briefing ? (
+        <div className="space-y-3" aria-busy="true" aria-label="Reading the packet">
+          <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
+          <div className="h-4 w-full animate-pulse rounded bg-muted" />
+          <div className="h-24 animate-pulse rounded-lg bg-muted" />
+        </div>
       ) : null}
-      {briefing ? <BriefingBody briefing={briefing} /> : null}
+      {error ? (
+        <div role="alert" className="space-y-2 text-sm text-copper">
+          <p>The expert could not finish the briefing. Nothing new was marked ready.</p>
+          <Button type="button" variant="outline" onClick={run}>
+            Retry
+          </Button>
+        </div>
+      ) : null}
+      {briefing ? (
+        <BriefingBody
+          briefing={briefing}
+          acknowledged={record.audit.some((event) => event.kind === "escalation_acknowledged")}
+          onAcknowledge={() => {
+            const current = recordRef.current;
+            void onSave(
+              withAudit(
+                current,
+                "escalation_acknowledged",
+                "A credentialed person has to take this case before anything is sent.",
+                { decision: "escalate_required" },
+              ),
+            );
+          }}
+        />
+      ) : null}
     </section>
   );
 }
 
-function BriefingBody({ briefing }: { briefing: Partial<Briefing> }) {
+function BriefingBody({
+  briefing,
+  acknowledged,
+  onAcknowledge,
+}: {
+  briefing: Partial<Briefing>;
+  acknowledged: boolean;
+  onAcknowledge: () => void;
+}) {
   return (
     <div className="space-y-6">
       {briefing.situationSummary ? <p className="text-sm leading-6">{briefing.situationSummary}</p> : null}
@@ -117,6 +150,15 @@ function BriefingBody({ briefing }: { briefing: Partial<Briefing> }) {
             <li key={reason}>{reason}</li>
           ))}
         </ul>
+      ) : null}
+      {briefing.escalation?.decision === "escalate_required" ? (
+        acknowledged ? (
+          <p className="text-sm">Escalation acknowledged. Hand this case to a credentialed person before anything is sent.</p>
+        ) : (
+          <Button type="button" onClick={onAcknowledge}>
+            Acknowledge escalation
+          </Button>
+        )
       ) : null}
       <FactList title="Key facts" items={briefing.keyFacts?.map((fact) => fact && (
         <div key={fact.fact}>

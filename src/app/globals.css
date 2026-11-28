@@ -140,6 +140,17 @@
   font-family: var(--font-display);
 }
 
+@media print {
+  header,
+  [data-slot="tabs-list"] {
+    display: none !important;
+  }
+  body {
+    background: white;
+    color: black;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

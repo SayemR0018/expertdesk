@@ -8,7 +8,7 @@ export const escalationDecisionSchema = z.enum([
 ]);
 
 export const briefingSchema = z.object({
-  situationSummary: z.string().min(1),
+  situationSummary: z.string().min(1).describe("At most about 1200 characters. Plain language. No invented codes or deadlines."),
   keyFacts: z.array(
     z.object({
       fact: z.string().min(1),

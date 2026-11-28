@@ -119,6 +119,40 @@ function CaseFile({ record, playbook }: { record: CaseRecord; playbook: Playbook
           Image {record.image.filename} is stored on this browser{record.image.sentToModel ? " and was sent." : " and was not sent."}
         </p>
       ) : null}
+      {record.briefing?.keyFacts?.length ? (
+        <div>
+          <p className="text-xs tracking-[0.16em] text-muted-foreground uppercase">Facts</p>
+          <ul className="mt-2 space-y-2">
+            {record.briefing.keyFacts.map((fact) => (
+              <li key={fact.fact}>
+                <p>{fact.fact}</p>
+                <p className="font-mono text-xs text-muted-foreground">{fact.sourceSnippet}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {record.briefing?.missingInformation?.length ? (
+        <div>
+          <p className="text-xs tracking-[0.16em] text-muted-foreground uppercase">Still missing</p>
+          <ul className="mt-2 space-y-2">
+            {record.briefing.missingInformation.map((item) => (
+              <li key={item.what}>{item.askWording}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      <div>
+        <p className="text-xs tracking-[0.16em] text-muted-foreground uppercase">Glossary</p>
+        <dl className="mt-2 space-y-2">
+          {playbook.glossary.map((entry) => (
+            <div key={entry.term}>
+              <dt className="font-medium">{entry.term}</dt>
+              <dd className="text-muted-foreground">{entry.plain}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </div>
   );
 }

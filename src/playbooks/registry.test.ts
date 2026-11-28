@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { playbookList, playbooks } from "@/playbooks/registry";
 
-const skipped = new Set(["registry.ts", "samples.ts", "registry.test.ts"]);
+const skipped = new Set(["types.ts", "registry.ts", "samples.ts", "registry.test.ts"]);
 
 describe("playbooks", () => {
   it("registers exactly the playbook files and covers the desk", () => {
